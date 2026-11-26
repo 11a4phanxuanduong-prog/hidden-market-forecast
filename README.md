@@ -1,50 +1,57 @@
-# Nhận diện Chế độ Thị trường Tài chính bằng Gaussian HMM
+# 📈 Market Regime Detection with Gaussian Hidden Markov Models (S&P 500)
 
-## Bài toán
-Phân loại thị trường chứng khoán S&P 500 thành các "chế độ" (regime) 
-khác nhau — ví dụ Tăng (Bull), Giảm (Bear), Đi ngang (Sideway) — dựa 
-trên dữ liệu chuỗi thời gian giá đóng cửa, nhằm phục vụ quản trị rủi ro 
-và hỗ trợ ra quyết định đầu tư.
+📓 [Notebook](code.ipynb) · 📑 [Slides (PDF)](side.pdf)
 
-## Dữ liệu
-- Nguồn: Yahoo Finance API (chỉ số S&P 500)
-- File sử dụng: sp500_clean.xlsx
-- Các biến đầu vào (features): `log_return`, `volatility`, `drawdown`
+---
 
-## Phương pháp
-1. **Tiền xử lý:** Chuyển đổi cột Date sang datetime, loại bỏ giá trị 
-   NaN/Inf, sắp xếp theo thời gian.
-2. **Chuẩn hóa:** StandardScaler cho các biến đầu vào trước khi đưa 
-   vào mô hình.
-3. **Huấn luyện mô hình:** Gaussian HMM (Hidden Markov Model) với 
-   3 trạng thái ẩn (K=3), huấn luyện bằng thuật toán **Baum-Welch (EM)**.
-4. **Suy luận trạng thái:**
-   - **Viterbi**: xác định chuỗi trạng thái (regime) khả dĩ nhất tại 
-     mỗi thời điểm.
-   - **Forward-Backward**: tính xác suất posterior cho từng trạng thái.
-5. **Phân tích kết quả:** Thống kê mô tả theo từng regime (mean, std 
-   của log_return, volatility, drawdown) để gán nhãn Bull/Bear/Sideway; 
-   trích xuất ma trận chuyển trạng thái (transition matrix).
+## 📌 Table of Contents
+- [Problem](#-problem)
+- [Data & Features](#-data--features)
+- [Methodology](#-methodology)
+- [Results](#-results)
+- [Tech Stack](#-tech-stack)
 
-## Trực quan hóa
-- Giá đóng cửa S&P 500 tô màu theo regime theo thời gian
-- Xác suất từng regime theo thời gian (Forward-Backward)
-- Heatmap ma trận chuyển trạng thái
-- Boxplot phân phối log_return theo từng regime
+---
 
-## Công nghệ
-Python, hmmlearn (GaussianHMM), scikit-learn (StandardScaler), 
-pandas, numpy, matplotlib
+## 🎯 Problem
+Financial markets switch between hidden **regimes**, such as calm bull markets, volatile sell-offs and sideways periods. These regimes cannot be observed directly, but they matter for **risk management and investment decisions**.
 
+This project uses an unsupervised **Gaussian Hidden Markov Model** to segment more than 35 years of S&P 500 history into regimes, using only price-derived features.
 
+## 🗂 Data & Features
+- **Source:** S&P 500 index from the Yahoo Finance API (1990 – 2025), stored in `data.xlsx`.
+- **Engineered features:**
 
-Lưu ý: cần đặt file `sp500_clean.xlsx` cùng thư mục với notebook 
-trước khi chạy.
+| Feature | Meaning |
+|---|---|
+| `log_return` | Daily log return of the close price |
+| `volatility` | Rolling standard deviation of returns |
+| `drawdown` | Distance from the running maximum price |
 
-## Kết quả chính
-- Mô hình phân loại thành công 3 trạng thái thị trường dựa trên đặc 
-  trưng thống kê (log_return, volatility, drawdown) khác biệt rõ rệt 
-  giữa các regime.
-- Ma trận chuyển trạng thái cho thấy xác suất thị trường duy trì hoặc 
-  chuyển đổi giữa các chế độ, hỗ trợ đánh giá độ bền vững của xu hướng 
-  hiện tại.
+## 🔬 Methodology
+1. **Preprocessing:** parse dates, remove NaN/Inf values, sort by time.
+2. **Scaling:** `StandardScaler` on all features.
+3. **Model:** **Gaussian HMM with K = 3 hidden states**, trained with the **Baum-Welch (EM)** algorithm.
+4. **Inference:**
+   - **Viterbi** → most likely regime sequence;
+   - **Forward-Backward** → posterior probability of each regime at each day.
+5. **Interpretation:** per-regime statistics (mean/std of return, volatility, drawdown) to label regimes (Bull / Bear / Sideways), plus the **transition matrix**.
+
+## 📊 Results
+**S&P 500 close price colored by the detected regime**
+<img src="results/Screenshot%202026-07-30%20232844.png" width="850" alt="Regimes over time" />
+
+- The model separates a **turbulent / bear regime** (blue) that lines up with real crises: dot-com crash (2001–03), global financial crisis (2008–09), COVID-19 (2020) and 2022, from a **steady bull regime** (orange) and the **low-volatility 1990s regime** (green).
+
+**Transition matrix**: regimes are highly persistent
+<img src="results/Screenshot%202026-07-30%20232923.png" width="380" alt="Transition matrix" />
+
+- Self-transition probabilities of **0.97 – 0.99** mean that once the market enters a regime, it tends to stay there. This is useful for regime-aware risk control.
+
+**Posterior regime probabilities (Forward-Backward)**
+<img src="results/Screenshot%202026-07-30%20232913.png" width="850" alt="Regime probabilities" />
+
+Other outputs, such as return distributions per regime, are in [`results/`](results/).
+
+## 🛠 Tech Stack
+![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54) ![hmmlearn](https://img.shields.io/badge/hmmlearn-GaussianHMM-4B8BBE?style=for-the-badge) ![scikit-learn](https://img.shields.io/badge/scikit--learn-%23F7931E.svg?style=for-the-badge&logo=scikit-learn&logoColor=white) ![Pandas](https://img.shields.io/badge/pandas-%23150458.svg?style=for-the-badge&logo=pandas&logoColor=white) ![NumPy](https://img.shields.io/badge/numpy-%23013243.svg?style=for-the-badge&logo=numpy&logoColor=white) ![Matplotlib](https://img.shields.io/badge/Matplotlib-%23ffffff.svg?style=for-the-badge&logo=Matplotlib&logoColor=black)
