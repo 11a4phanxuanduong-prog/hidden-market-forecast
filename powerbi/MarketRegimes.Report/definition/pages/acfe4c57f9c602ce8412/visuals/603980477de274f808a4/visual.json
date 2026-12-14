@@ -296,7 +296,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Turbulent = highest volatility and deepest drawdown (avg −24%): 2001–06, 2008–12, 2022–23'"
+                  "Value": "'Turbulent (highest volatility, avg drawdown −24%): 2001–06, 2008–11, 2020 crash, 2022'"
                 }
               }
             }

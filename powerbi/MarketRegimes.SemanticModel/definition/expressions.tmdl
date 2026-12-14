@@ -1,4 +1,4 @@
-expression DataFolder = "C:\Users\asus\github_portfolio\hidden-market-forecast\powerbi\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+expression DataFolder = "C:\github_portfolio\hidden-market-forecast\powerbi\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 	lineageTag: ef365600-3f48-6f40-e653-68fd9f052b87
 
 	annotation PBI_ResultType = Text

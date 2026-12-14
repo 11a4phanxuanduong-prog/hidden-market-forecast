@@ -44,7 +44,7 @@ This project uses an unsupervised **Gaussian Hidden Markov Model** to segment mo
 The notebook keeps its outputs only as screenshots, so the dashboard re-runs the notebook's final model on `data.xlsx` (features `log_return`, `volatility`, `drawdown`; `StandardScaler`; 3-state `GaussianHMM`, full covariance, `random_state=42`) and exports the daily regimes, the transition matrix and per-regime statistics to [`powerbi/data/`](powerbi/data/). States are named by their average volatility.
 
 - **9,031 trading days (1990–2025).** Calm days return **21.8%** a year (mean daily log return × 252), Moderate days 5.6% and Turbulent days **−1.1%**.
-- **Turbulent covers 35.5% of days** and has the deepest average drawdown (−24%). It dominates 2001–06, 2008–12 and 2022–23, so it tracks long drawdown periods, not only the crash weeks.
+- **Turbulent covers 35.5% of days** and has the deepest average drawdown (−24%). It covers almost all of 2001–06 and 2008–11, most of 2022 and the COVID crash (78 of 94 trading days from mid-February to June 2020), so it tracks long drawdown periods, not only the crash weeks. Unlike the notebook figure below, this refit keeps 2003–06 in the Turbulent state.
 - **Regimes are very persistent:** self-transition probabilities are 0.974 (Calm), 0.967 (Moderate) and 0.994 (Turbulent), so a Turbulent spell lasts about 170 trading days on average.
 
 <details>
@@ -61,7 +61,7 @@ The dashboard is a **Power BI Project** ([`powerbi/MarketRegimes.pbip`](powerbi/
 **S&P 500 close price colored by the detected regime**
 <img src="results/Screenshot%202026-07-30%20232844.png" width="850" alt="Regimes over time" />
 
-- The model separates a **turbulent / bear regime** (blue) that lines up with real crises: dot-com crash (2001–03), global financial crisis (2008–09), COVID-19 (2020) and 2022, from a **steady bull regime** (orange) and the **low-volatility 1990s regime** (green).
+- The model separates a **turbulent / bear regime** (blue) that lines up with real crises: dot-com crash (2001–03), global financial crisis (2008–11), COVID-19 (2020) and 2022, from a **steady bull regime** (orange) and the **low-volatility 1990s regime** (green).
 
 **Transition matrix**: regimes are highly persistent
 <img src="results/Screenshot%202026-07-30%20232923.png" width="380" alt="Transition matrix" />
