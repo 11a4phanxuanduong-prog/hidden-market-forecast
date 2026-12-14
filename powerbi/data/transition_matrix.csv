@@ -1,0 +1,10 @@
+from_regime,from_order,to_regime,to_order,probability
+Calm,1,Calm,1,0.9743951206185719
+Calm,1,Moderate,2,0.02560487938142804
+Calm,1,Turbulent,3,8.732554687328214e-56
+Moderate,2,Calm,1,0.026447866561269604
+Moderate,2,Moderate,2,0.967356109015048
+Moderate,2,Turbulent,3,0.006196024423682385
+Turbulent,3,Calm,1,2.78975906589328e-182
+Turbulent,3,Moderate,2,0.0058673027471210955
+Turbulent,3,Turbulent,3,0.9941326972528789

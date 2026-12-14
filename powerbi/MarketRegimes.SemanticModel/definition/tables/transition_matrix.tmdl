@@ -1,0 +1,62 @@
+table transition_matrix
+	lineageTag: 2e048cb1-5d43-d966-0f59-4f63b8b3259d
+
+	measure 'Transition probability' = AVERAGE(transition_matrix[probability])
+		formatString: 0.000
+		lineageTag: d0d64a8a-b467-ea44-61d9-04b0da80f1e3
+
+	column from_regime
+		dataType: string
+		lineageTag: d62df676-5c64-632b-e23c-a8afdaff0c78
+		summarizeBy: none
+		sourceColumn: from_regime
+		sortByColumn: from_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column from_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 93993fde-02f0-185c-2966-4515b61f7f42
+		summarizeBy: sum
+		sourceColumn: from_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column to_regime
+		dataType: string
+		lineageTag: 2fac7019-d963-1494-b44d-63180f3d84e1
+		summarizeBy: none
+		sourceColumn: to_regime
+		sortByColumn: to_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column to_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 35d7a478-6026-1eaa-ae93-d7a6ad73a537
+		summarizeBy: sum
+		sourceColumn: to_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column probability
+		dataType: double
+		lineageTag: 137ab25e-7c1e-609b-df6a-df0c7cfa8a06
+		summarizeBy: sum
+		sourceColumn: probability
+
+		annotation SummarizationSetBy = Automatic
+
+	partition transition_matrix = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "transition_matrix.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"from_regime", type text}, {"from_order", Int64.Type}, {"to_regime", type text}, {"to_order", Int64.Type}, {"probability", type number}}, "en-US")
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table

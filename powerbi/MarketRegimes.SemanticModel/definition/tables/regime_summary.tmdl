@@ -1,0 +1,117 @@
+table regime_summary
+	lineageTag: 2368b767-b661-14d5-1eac-d4b528de39f2
+
+	measure 'Annualized return' = AVERAGE(regime_summary[annualized_return_pct]) / 100
+		formatString: 0.0%
+		lineageTag: c783856d-37c8-151d-445f-da4e6146c8d7
+
+	measure 'Calm annualized return' = CALCULATE(AVERAGE(regime_summary[annualized_return_pct]) / 100, regime_summary[regime] = "Calm")
+		formatString: 0.0%
+		lineageTag: a98cadbf-8735-af23-9d7e-832e2415843c
+
+	measure 'Turbulent annualized return' = CALCULATE(AVERAGE(regime_summary[annualized_return_pct]) / 100, regime_summary[regime] = "Turbulent")
+		formatString: 0.0%
+		lineageTag: 00ba036c-cdfa-b892-3200-f596af95cc06
+
+	measure 'Turbulent share of days' = DIVIDE(CALCULATE(SUM(regime_summary[days]), regime_summary[regime] = "Turbulent"), SUM(regime_summary[days]))
+		formatString: 0.0%
+		lineageTag: 657f149f-bd65-1763-6c71-27dfc343780c
+
+	measure 'Turbulent expected duration' = CALCULATE(AVERAGE(regime_summary[expected_duration_days]), regime_summary[regime] = "Turbulent")
+		formatString: 0" days"
+		lineageTag: d1d3d9c7-ef9e-607c-24e4-baf1491fbcfc
+
+	column regime
+		dataType: string
+		lineageTag: f3a00ba2-35a8-527d-6f4b-1af88998586a
+		summarizeBy: none
+		sourceColumn: regime
+		sortByColumn: regime_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column regime_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 234eab14-d98b-6b04-6cd0-ed5030ba9ed3
+		summarizeBy: sum
+		sourceColumn: regime_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column days
+		dataType: int64
+		formatString: 0
+		lineageTag: 1cbd0483-9f4e-4a0c-407c-1ce35516e8b8
+		summarizeBy: sum
+		sourceColumn: days
+
+		annotation SummarizationSetBy = Automatic
+
+	column mean_log_return
+		dataType: double
+		lineageTag: a7e956ce-1633-ec2d-d25a-8774c5e681c3
+		summarizeBy: sum
+		sourceColumn: mean_log_return
+
+		annotation SummarizationSetBy = Automatic
+
+	column std_log_return
+		dataType: double
+		lineageTag: 14ee24df-82cc-66e1-eda6-6b3697dabe9e
+		summarizeBy: sum
+		sourceColumn: std_log_return
+
+		annotation SummarizationSetBy = Automatic
+
+	column mean_volatility
+		dataType: double
+		lineageTag: 6499dbae-9a8c-7f39-9bf4-fb3cd5dba292
+		summarizeBy: sum
+		sourceColumn: mean_volatility
+
+		annotation SummarizationSetBy = Automatic
+
+	column mean_drawdown
+		dataType: double
+		lineageTag: 4d7c3bd5-f084-838d-4d62-5610774ecff5
+		summarizeBy: sum
+		sourceColumn: mean_drawdown
+
+		annotation SummarizationSetBy = Automatic
+
+	column annualized_return_pct
+		dataType: double
+		lineageTag: b969f917-80a4-33d4-ad89-5787ea4c08e4
+		summarizeBy: sum
+		sourceColumn: annualized_return_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column self_transition
+		dataType: double
+		lineageTag: f26ec514-1f79-3d10-4df0-ac9b6ff989d1
+		summarizeBy: sum
+		sourceColumn: self_transition
+
+		annotation SummarizationSetBy = Automatic
+
+	column expected_duration_days
+		dataType: double
+		lineageTag: 95cbd1d8-0562-4740-b14f-a0d1cfd00034
+		summarizeBy: sum
+		sourceColumn: expected_duration_days
+
+		annotation SummarizationSetBy = Automatic
+
+	partition regime_summary = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "regime_summary.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"regime", type text}, {"regime_order", Int64.Type}, {"days", Int64.Type}, {"mean_log_return", type number}, {"std_log_return", type number}, {"mean_volatility", type number}, {"mean_drawdown", type number}, {"annualized_return_pct", type number}, {"self_transition", type number}, {"expected_duration_days", type number}}, "en-US")
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table

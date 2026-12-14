@@ -1,0 +1,21 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DataFolder", "regimes_daily", "regime_summary", "transition_matrix", "regime_by_year"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table regimes_daily
+ref table regime_summary
+ref table transition_matrix
+ref table regime_by_year
+
+ref cultureInfo en-US
+

@@ -8,6 +8,7 @@
 - [Problem](#-problem)
 - [Data & Features](#-data--features)
 - [Methodology](#-methodology)
+- [Power BI Dashboard](#-power-bi-dashboard)
 - [Results](#-results)
 - [Tech Stack](#-tech-stack)
 
@@ -37,6 +38,25 @@ This project uses an unsupervised **Gaussian Hidden Markov Model** to segment mo
    - **Forward-Backward** → posterior probability of each regime at each day.
 5. **Interpretation:** per-regime statistics (mean/std of return, volatility, drawdown) to label regimes (Bull / Bear / Sideways), plus the **transition matrix**.
 
+## 📈 Power BI Dashboard
+<img src="powerbi/dashboard.png" width="900" alt="Power BI dashboard: S&P 500 close, regime share by year, transition matrix and annualized return by regime" />
+
+The notebook keeps its outputs only as screenshots, so the dashboard re-runs the notebook's final model on `data.xlsx` (features `log_return`, `volatility`, `drawdown`; `StandardScaler`; 3-state `GaussianHMM`, full covariance, `random_state=42`) and exports the daily regimes, the transition matrix and per-regime statistics to [`powerbi/data/`](powerbi/data/). States are named by their average volatility.
+
+- **9,031 trading days (1990–2025).** Calm days return **21.8%** a year (mean daily log return × 252), Moderate days 5.6% and Turbulent days **−1.1%**.
+- **Turbulent covers 35.5% of days** and has the deepest average drawdown (−24%). It dominates 2001–06, 2008–12 and 2022–23, so it tracks long drawdown periods, not only the crash weeks.
+- **Regimes are very persistent:** self-transition probabilities are 0.974 (Calm), 0.967 (Moderate) and 0.994 (Turbulent), so a Turbulent spell lasts about 170 trading days on average.
+
+<details>
+<summary><b>Open the dashboard in Power BI Desktop</b></summary>
+
+The dashboard is a **Power BI Project** ([`powerbi/MarketRegimes.pbip`](powerbi/)): the semantic model (TMDL) and the report (PBIR) are plain-text files, so every change shows up as a normal Git diff. It reads only the small CSV extracts in [`powerbi/data/`](powerbi/data/).
+
+1. Install Power BI Desktop and turn on the Power BI Project (PBIP), TMDL and PBIR options under *File → Options and settings → Options → Preview features* (newer versions may already have them on).
+2. Open `powerbi/MarketRegimes.pbip`.
+3. *Home → Transform data → Edit parameters* → set **DataFolder** to the full path of this repo's `powerbi\data\` folder (keep the trailing `\`), then click **Refresh**.
+</details>
+
 ## 📊 Results
 **S&P 500 close price colored by the detected regime**
 <img src="results/Screenshot%202026-07-30%20232844.png" width="850" alt="Regimes over time" />
@@ -54,4 +74,4 @@ This project uses an unsupervised **Gaussian Hidden Markov Model** to segment mo
 Other outputs, such as return distributions per regime, are in [`results/`](results/).
 
 ## 🛠 Tech Stack
-![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54) ![hmmlearn](https://img.shields.io/badge/hmmlearn-GaussianHMM-4B8BBE?style=for-the-badge) ![scikit-learn](https://img.shields.io/badge/scikit--learn-%23F7931E.svg?style=for-the-badge&logo=scikit-learn&logoColor=white) ![Pandas](https://img.shields.io/badge/pandas-%23150458.svg?style=for-the-badge&logo=pandas&logoColor=white) ![NumPy](https://img.shields.io/badge/numpy-%23013243.svg?style=for-the-badge&logo=numpy&logoColor=white) ![Matplotlib](https://img.shields.io/badge/Matplotlib-%23ffffff.svg?style=for-the-badge&logo=Matplotlib&logoColor=black)
+![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54) ![hmmlearn](https://img.shields.io/badge/hmmlearn-GaussianHMM-4B8BBE?style=for-the-badge) ![scikit-learn](https://img.shields.io/badge/scikit--learn-%23F7931E.svg?style=for-the-badge&logo=scikit-learn&logoColor=white) ![Pandas](https://img.shields.io/badge/pandas-%23150458.svg?style=for-the-badge&logo=pandas&logoColor=white) ![NumPy](https://img.shields.io/badge/numpy-%23013243.svg?style=for-the-badge&logo=numpy&logoColor=white) ![Matplotlib](https://img.shields.io/badge/Matplotlib-%23ffffff.svg?style=for-the-badge&logo=Matplotlib&logoColor=black) ![Power BI](https://img.shields.io/badge/power_bi-F2C811?style=for-the-badge&logo=powerbi&logoColor=black)
